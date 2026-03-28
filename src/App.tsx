@@ -1,20 +1,18 @@
 import { useEffect, useState } from 'react'
 
 import {
-  createDiagnosisBatch,
   createStudent,
+  deleteStudent,
   loadBootstrap,
-  loadDiagnosisBatch,
   resetBackendDemo,
   selectStudent,
-  uploadStudentFiles,
+  updateStudent,
 } from './api/client'
 import { TeacherDashboard } from './components/teacher/TeacherDashboard'
-import type { DemoState, DiagnosisBatchDetail } from './types'
+import type { DemoState } from './types'
 
 function App() {
   const [state, setState] = useState<DemoState | null>(null)
-  const [selectedBatch, setSelectedBatch] = useState<DiagnosisBatchDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -29,40 +27,26 @@ function App() {
   const handleCreateStudent = async (name: string) => {
     const nextState = await createStudent(name)
     setState(nextState)
-    setSelectedBatch(null)
+  }
+
+  const handleUpdateStudent = async (studentId: number, name: string) => {
+    const nextState = await updateStudent(studentId, name)
+    setState(nextState)
+  }
+
+  const handleDeleteStudent = async (studentId: number) => {
+    const nextState = await deleteStudent(studentId)
+    setState(nextState)
   }
 
   const handleSelectStudent = async (studentId: number) => {
     const nextState = await selectStudent(studentId)
     setState(nextState)
-    setSelectedBatch(null)
-  }
-
-  const handleUploadFiles = async (studentId: number, files: File[]) => {
-    const nextState = await uploadStudentFiles(studentId, files)
-    setState(nextState)
-    setSelectedBatch(null)
-  }
-
-  const handleCreateDiagnosisBatch = async (
-    studentId: number,
-    batchName: string,
-    fileIds: number[],
-  ) => {
-    const payload = await createDiagnosisBatch(studentId, batchName, fileIds)
-    setState(payload.state)
-    setSelectedBatch(payload.batch)
-  }
-
-  const handleLoadBatch = async (studentId: number, batchId: number) => {
-    const batch = await loadDiagnosisBatch(studentId, batchId)
-    setSelectedBatch(batch)
   }
 
   const handleReset = async () => {
     const nextState = await resetBackendDemo()
     setState(nextState)
-    setSelectedBatch(null)
   }
   void handleReset // exposed for future use
 
@@ -72,7 +56,7 @@ function App() {
         <header className="hero-shell">
           <div className="hero-copy">
             <span className="eyebrow">Teacher Demo</span>
-            <h1>高中生物教师诊断工作台</h1>
+            <h1>教师个人工作台</h1>
             <p className="hero-text">{error ?? '正在连接本地后端并加载教师工作台...'}</p>
           </div>
         </header>
@@ -80,43 +64,26 @@ function App() {
     )
   }
 
-  const totalFiles = state.students.reduce((sum, student) => sum + student.fileCount, 0)
-
   return (
     <div className="app-shell">
       <header className="hero-shell">
         <div className="hero-copy">
           <span className="eyebrow">Teacher Demo</span>
-          <h1>高中生物教师诊断工作台</h1>
+          <h1>教师个人工作台</h1>
           <p className="hero-text">
-            教师统一管理学生、上传作业与试卷文件，并对单份材料和诊断批次进行持续追踪。
+            智能管理学生学情，精准诊断薄弱点，个性化生成练习试卷。
           </p>
-        </div>
-        <div className="hero-stats">
-          <article className="hero-stat-card">
-            <span>当前班级</span>
-            <strong>{state.classroomName ?? '未设置'}</strong>
-          </article>
-          <article className="hero-stat-card">
-            <span>学生人数</span>
-            <strong>{state.students.length}</strong>
-          </article>
-          <article className="hero-stat-card">
-            <span>材料总数</span>
-            <strong>{totalFiles}</strong>
-          </article>
         </div>
       </header>
 
       <main className="content-shell">
         <TeacherDashboard
-          selectedBatch={selectedBatch}
           state={state}
-          onCreateDiagnosisBatch={handleCreateDiagnosisBatch}
           onCreateStudent={handleCreateStudent}
-          onLoadBatch={handleLoadBatch}
+          onUpdateStudent={handleUpdateStudent}
+          onDeleteStudent={handleDeleteStudent}
           onSelectStudent={handleSelectStudent}
-          onUploadFiles={handleUploadFiles}
+          onStateChange={setState}
         />
       </main>
     </div>

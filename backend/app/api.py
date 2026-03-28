@@ -23,13 +23,17 @@ from backend.app.services.kb import (
     upload_kb_document,
 )
 from backend.app.services.pdf_export import render_paper_html, render_paper_to_pdf
-from backend.app.services.students import create_student, get_active_student_id, list_students
+from backend.app.services.students import create_student, delete_student, get_active_student_id, list_students, update_student
 
 
 router = APIRouter(prefix="/api")
 
 
 class StudentCreateRequest(BaseModel):
+    name: str
+
+
+class StudentUpdateRequest(BaseModel):
     name: str
 
 
@@ -94,6 +98,30 @@ def student_detail(request: Request, student_id: int) -> dict:
 def create_student_endpoint(request: Request, payload: StudentCreateRequest) -> dict:
     with request.app.state.session_factory() as session:
         return create_student(session, name=payload.name)
+
+
+@router.patch("/students/{student_id}")
+def update_student_endpoint(request: Request, student_id: int, payload: StudentUpdateRequest) -> dict:
+    with request.app.state.session_factory() as session:
+        from sqlalchemy.exc import NoResultFound
+        try:
+            return update_student(session, student_id, name=payload.name)
+        except NoResultFound as exc:
+            raise HTTPException(status_code=404, detail="Student not found") from exc
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail="Failed to update student") from exc
+
+
+@router.delete("/students/{student_id}", status_code=204)
+def delete_student_endpoint(request: Request, student_id: int) -> None:
+    with request.app.state.session_factory() as session:
+        from sqlalchemy.exc import NoResultFound
+        try:
+            delete_student(session, student_id)
+        except NoResultFound as exc:
+            raise HTTPException(status_code=404, detail="Student not found") from exc
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail="Failed to delete student") from exc
 
 
 @router.post("/students/{student_id}/files")

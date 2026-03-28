@@ -217,6 +217,19 @@ export async function loadDiagnosisBatch(
   return mapBatchDetail(payload)
 }
 
+export async function updateStudent(studentId: number, name: string): Promise<DemoState> {
+  await request(`/api/students/${studentId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ name }),
+  })
+  return loadBootstrap(studentId)
+}
+
+export async function deleteStudent(studentId: number): Promise<DemoState> {
+  await request(`/api/students/${studentId}`, { method: 'DELETE' })
+  return loadBootstrap()
+}
+
 export async function resetBackendDemo(): Promise<DemoState> {
   const payload = await request<BackendBootstrapResponse>('/api/admin/reset', {
     method: 'POST',
