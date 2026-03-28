@@ -1,9 +1,13 @@
 import { useMemo, useState } from 'react'
 
 import type { DemoState, DiagnosisBatchDetail } from '../../types'
+import { ExamPanel } from './exam/ExamPanel'
+import { KnowledgeBasePanel } from './knowledge/KnowledgeBasePanel'
 import { ClassOverview } from './ClassOverview'
 import { FileUpload } from './FileUpload'
 import { RadarChart } from './RadarChart'
+
+type TeacherTab = 'diagnosis' | 'knowledge' | 'exam'
 
 interface TeacherDashboardProps {
   state: DemoState
@@ -24,6 +28,7 @@ export function TeacherDashboard({
   onSelectStudent,
   onUploadFiles,
 }: TeacherDashboardProps) {
+  const [activeTab, setActiveTab] = useState<TeacherTab>('diagnosis')
   const [studentName, setStudentName] = useState('')
   const [batchName, setBatchName] = useState('')
   const [pendingFiles, setPendingFiles] = useState<File[]>([])
@@ -77,10 +82,44 @@ export function TeacherDashboard({
     setIsDiagnosing(false)
   }
 
+  const TAB_CONFIG: { key: TeacherTab; label: string }[] = [
+    { key: 'diagnosis', label: '📋 学情诊断' },
+    { key: 'knowledge', label: '📚 知识库' },
+    { key: 'exam', label: '📝 试题生成' },
+  ]
+
   return (
     <section className="teacher-dashboard">
       <ClassOverview studentCount={state.students.length} weakPointCounts={state.weakPointCounts} />
-      <div className="teacher-grid">
+
+      {/* 标签页导航 */}
+      <div style={{ display: 'flex', gap: 8, margin: '16px 0', borderBottom: '2px solid #e2e8f0', paddingBottom: 0 }}>
+        {TAB_CONFIG.map(({ key, label }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setActiveTab(key)}
+            style={{
+              padding: '8px 20px',
+              border: 'none',
+              background: 'none',
+              cursor: 'pointer',
+              fontSize: 14,
+              fontWeight: activeTab === key ? 700 : 400,
+              color: activeTab === key ? '#4f46e5' : '#718096',
+              borderBottom: activeTab === key ? '2px solid #4f46e5' : '2px solid transparent',
+              marginBottom: -2,
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === 'knowledge' && <KnowledgeBasePanel />}
+      {activeTab === 'exam' && <ExamPanel state={state} />}
+      {activeTab === 'diagnosis' && (
+      <div className="teacher-grid" style={{ marginTop: 0 }}>
         <aside className="teacher-card">
           <div className="section-header">
             <h2>学生管理</h2>
@@ -289,6 +328,7 @@ export function TeacherDashboard({
           )}
         </div>
       </div>
+      )}
     </section>
   )
 }

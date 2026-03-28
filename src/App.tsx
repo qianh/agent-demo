@@ -64,6 +64,7 @@ function App() {
     setState(nextState)
     setSelectedBatch(null)
   }
+  void handleReset // exposed for future use
 
   if (!state) {
     return (
@@ -79,7 +80,6 @@ function App() {
     )
   }
 
-  const selectedStudent = state.selectedStudent
   const totalFiles = state.students.reduce((sum, student) => sum + student.fileCount, 0)
 
   return (

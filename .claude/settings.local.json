@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -c \"import questionary\")",
+      "Bash(python -c \"from backend.app.main import create_app; print\\(''OK''\\)\")",
+      "Bash(uv run:*)",
+      "Bash(bun run:*)",
+      "Bash(/Users/john/.bun/bin/bun run:*)",
+      "Bash(python3 -c \":*)"
+    ]
+  }
+}

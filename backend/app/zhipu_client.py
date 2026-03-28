@@ -18,6 +18,15 @@ class ZhipuChatClient:
             return "".join(part.text for part in content if getattr(part, "text", None))
         return content or ""
 
+    def create_embedding(self, *, text: str, model: str, dimensions: int = 512) -> list[float]:
+        """调用 embedding-3 等模型生成文本向量"""
+        response = self.client.embeddings.create(
+            model=model,
+            input=text,
+            dimensions=dimensions,
+        )
+        return response.data[0].embedding
+
 
 def build_zhipu_client() -> ZhipuChatClient:
     settings = get_settings()

@@ -91,3 +91,80 @@ export interface DemoState {
   students: StudentSummary[]
   selectedStudent: StudentDetail | null
 }
+
+// ── 知识库类型 ──────────────────────────────────────────────────────────────────
+
+export type DocType = 'textbook' | 'exercise' | 'note'
+export type DocProcessStatus = 'pending' | 'processing' | 'ready' | 'failed'
+
+export interface KBDocument {
+  id: number
+  kbId: number
+  docType: DocType
+  filename: string
+  mimeType: string
+  processStatus: DocProcessStatus
+  chunkCount: number
+  uploadedAt: string
+}
+
+export interface KnowledgeBase {
+  id: number
+  name: string
+  subject: string
+  description: string
+  documentCount: number
+  createdAt: string
+}
+
+export interface KnowledgeBaseDetail extends KnowledgeBase {
+  documents: KBDocument[]
+}
+
+// ── 试卷类型 ────────────────────────────────────────────────────────────────────
+
+export type QuestionType = 'single_choice' | 'multiple_choice' | 'fill_blank' | 'short_answer'
+export type QuestionSource = 'ai_generated' | 'kb_extracted'
+export type Difficulty = 'easy' | 'medium' | 'hard'
+export type GenerationMode = 'mixed' | 'ai_only' | 'extract_only'
+export type PaperStatus = 'generating' | 'ready' | 'failed'
+
+export interface ExamQuestion {
+  id: number
+  paperId: number
+  orderIndex: number
+  questionType: QuestionType
+  source: QuestionSource
+  chunkId: number | null
+  stem: string
+  options: string[]
+  answer: string
+  explanation: string
+  topicTag: string | null
+  difficulty: Difficulty
+  isModified: boolean
+  modifiedAt: string | null
+}
+
+export interface ExamConfig {
+  questionCount: number
+  aiRatio: number
+  difficulty: string
+  targetStudentIds: number[]
+  manualWeakPoints: string[]
+}
+
+export interface ExamPaperSummary {
+  id: number
+  kbId: number
+  title: string
+  generationMode: GenerationMode
+  status: PaperStatus
+  config: ExamConfig
+  questionCount: number
+  createdAt: string
+}
+
+export interface ExamPaperDetail extends ExamPaperSummary {
+  questions: ExamQuestion[]
+}

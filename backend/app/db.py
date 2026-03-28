@@ -8,7 +8,7 @@ from backend.app.models import Base
 from backend.app.seed import seed_default_classroom
 
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 4
 
 
 def _connect_args(database_url: str) -> dict[str, bool]:
@@ -29,22 +29,20 @@ def create_session_factory(database_url: str) -> sessionmaker[Session]:
 
 
 def _schema_matches(engine) -> bool:
+    # 优先使用 PRAGMA user_version 判断（SQLite），避免因额外表存在导致误判
+    if engine.dialect.name == "sqlite":
+        inspector = inspect(engine)
+        if not inspector.get_table_names():
+            return True  # 空库，无需 drop
+        with engine.connect() as connection:
+            current_version = connection.exec_driver_sql("PRAGMA user_version").scalar() or 0
+        return current_version == SCHEMA_VERSION
+
+    # 非 SQLite：检查必要的表是否全部存在
     inspector = inspect(engine)
-    table_names = set(inspector.get_table_names())
-    expected_table_names = set(Base.metadata.tables)
-
-    if not table_names:
-        return True
-
-    if table_names != expected_table_names:
-        return False
-
-    if engine.dialect.name != "sqlite":
-        return True
-
-    with engine.connect() as connection:
-        current_version = connection.exec_driver_sql("PRAGMA user_version").scalar() or 0
-    return current_version == SCHEMA_VERSION
+    existing = set(inspector.get_table_names())
+    expected = set(Base.metadata.tables)
+    return expected.issubset(existing)
 
 
 def init_database(database_url: str) -> None:

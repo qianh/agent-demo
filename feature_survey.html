@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>功能需求确认</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      padding: 32px 16px;
+      color: #1a202c;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #2d3748;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #718096;
+      margin-bottom: 28px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .question-label {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: #2d3748;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .q-num {
+      background: #4f46e5;
+      color: #fff;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .options.horizontal {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+      flex: 1;
+      min-width: 160px;
+    }
+    .option:hover {
+      border-color: #a5b4fc;
+      background: #f5f3ff;
+    }
+    .option.selected {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+    .option input[type="radio"],
+    .option input[type="checkbox"] {
+      display: none;
+    }
+    .dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e0;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .option.selected .dot {
+      border-color: #4f46e5;
+      background: #4f46e5;
+    }
+    .dot::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fff;
+      opacity: 0;
+    }
+    .option.selected .dot::after {
+      opacity: 1;
+    }
+    .check {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 2px solid #cbd5e0;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .option.selected .check {
+      border-color: #4f46e5;
+      background: #4f46e5;
+    }
+    .check::after {
+      content: '✓';
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0;
+    }
+    .option.selected .check::after {
+      opacity: 1;
+    }
+    .option-text {
+      font-size: 14px;
+      color: #4a5568;
+      line-height: 1.4;
+    }
+    .option.selected .option-text {
+      color: #3730a3;
+      font-weight: 500;
+    }
+    .submit-area {
+      margin-top: 24px;
+      text-align: center;
+    }
+    .submit-btn {
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 14px 48px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .submit-btn:hover { background: #4338ca; }
+    .submit-btn:disabled { background: #a5b4fc; cursor: not-allowed; }
+    .result-box {
+      display: none;
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 24px;
+      border: 2px solid #4f46e5;
+    }
+    .result-box h2 { font-size: 16px; color: #2d3748; margin-bottom: 12px; }
+    .result-box pre {
+      background: #f7fafc;
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 13px;
+      color: #2d3748;
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+    .tag { font-size: 12px; color: #718096; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>🎯 知识库 & 试题生成功能需求确认</h1>
+  <p class="subtitle">请点击选择每个问题的选项，完成后点击「确认需求」</p>
+
+  <!-- Q1 -->
+  <div class="card">
+    <div class="question-label"><span class="q-num">1</span> 知识库的归属范围</div>
+    <div class="options" id="q1">
+      <label class="option" onclick="pick(this, 'q1', 'radio')">
+        <input type="radio" name="q1" value="a" />
+        <span class="dot"></span>
+        <span class="option-text">📚 全班共享 — 同一班级的所有学生共用一个知识库</span>
+      </label>
+      <label class="option" onclick="pick(this, 'q1', 'radio')">
+        <input type="radio" name="q1" value="b" />
+        <span class="dot"></span>
+        <span class="option-text">🏫 按学科/课程分类 — 可建多个知识库（如高一生物、高二生物）</span>
+      </label>
+      <label class="option" onclick="pick(this, 'q1', 'radio')">
+        <input type="radio" name="q1" value="c" />
+        <span class="dot"></span>
+        <span class="option-text">🌐 全局共享 — 所有班级都能用同一个知识库</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="card">
+    <div class="question-label"><span class="q-num">2</span> 知识库支持的内容类型（可多选）</div>
+    <div class="options" id="q2">
+      <label class="option" onclick="pick(this, 'q2', 'checkbox')">
+        <input type="checkbox" name="q2" value="textbook" />
+        <span class="check"></span>
+        <span class="option-text">📖 教材 PDF / 图片（课本章节、讲义等）</span>
+      </label>
+      <label class="option" onclick="pick(this, 'q2', 'checkbox')">
+        <input type="checkbox" name="q2" value="question_bank" />
+        <span class="check"></span>
+        <span class="option-text">📝 习题库文档（含题目和答案的 PDF / Word / 图片）</span>
+      </label>
+      <label class="option" onclick="pick(this, 'q2', 'checkbox')">
+        <input type="checkbox" name="q2" value="notes" />
+        <span class="check"></span>
+        <span class="option-text">🗒️ 备课笔记 / 知识点总结（文本或文档）</span>
+      </label>
+    </div>
+    <div style="margin-top: 12px;">
+      <div class="question-label" style="font-size:13px; font-weight:500; margin-bottom: 8px;">是否需要区分"教材"和"习题"两种类型？</div>
+      <div class="options horizontal" id="q2b">
+        <label class="option" onclick="select(this, 'q2b', 'radio')">
+          <input type="radio" name="q2b" value="yes" />
+          <span class="dot"></span>
+          <span class="option-text">✅ 需要区分</span>
+        </label>
+        <label class="option" onclick="select(this, 'q2b', 'radio')">
+          <input type="radio" name="q2b" value="no" />
+          <span class="dot"></span>
+          <span class="option-text">❌ 不需要，统一管理</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="card">
+    <div class="question-label"><span class="q-num">3</span> 试题生成方式</div>
+    <div class="options" id="q3">
+      <label class="option" onclick="select(this, 'q3', 'radio')">
+        <input type="radio" name="q3" value="a" />
+        <span class="dot"></span>
+        <span class="option-text">🤖 AI 完全生成 — 根据知识库内容，AI 自动出新题</span>
+      </label>
+      <label class="option" onclick="select(this, 'q3', 'radio')">
+        <input type="radio" name="q3" value="b" />
+        <span class="dot"></span>
+        <span class="option-text">🎲 从习题库中抽取 — 解析已上传的习题，按条件筛选</span>
+      </label>
+      <label class="option" onclick="select(this, 'q3', 'radio')">
+        <input type="radio" name="q3" value="c" />
+        <span class="dot"></span>
+        <span class="option-text">🔀 混合模式 — AI 出新题 + 从库中抽取原题</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="card">
+    <div class="question-label"><span class="q-num">4</span> 针对不同学生差异化出题的依据</div>
+    <div class="options" id="q4">
+      <label class="option" onclick="select(this, 'q4', 'radio')">
+        <input type="radio" name="q4" value="a" />
+        <span class="dot"></span>
+        <span class="option-text">🎯 自动联动诊断结果 — 根据该学生的薄弱点自动出针对性试题</span>
+      </label>
+      <label class="option" onclick="select(this, 'q4', 'radio')">
+        <input type="radio" name="q4" value="b" />
+        <span class="dot"></span>
+        <span class="option-text">🖱️ 教师手动指定 — 教师选择知识点 / 薄弱点 / 难度后出题</span>
+      </label>
+      <label class="option" onclick="select(this, 'q4', 'radio')">
+        <input type="radio" name="q4" value="c" />
+        <span class="dot"></span>
+        <span class="option-text">⚡ 两者结合 — 自动推荐 + 教师可调整</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="card">
+    <div class="question-label"><span class="q-num">5</span> 生成试题的输出格式</div>
+    <div class="options" id="q5">
+      <label class="option" onclick="select(this, 'q5', 'radio')">
+        <input type="radio" name="q5" value="a" />
+        <span class="dot"></span>
+        <span class="option-text">🖥️ 网页展示 — 直接在浏览器中查看</span>
+      </label>
+      <label class="option" onclick="select(this, 'q5', 'radio')">
+        <input type="radio" name="q5" value="b" />
+        <span class="dot"></span>
+        <span class="option-text">📄 导出文件 — 下载 PDF 或 Word 格式</span>
+      </label>
+      <label class="option" onclick="select(this, 'q5', 'radio')">
+        <input type="radio" name="q5" value="c" />
+        <span class="dot"></span>
+        <span class="option-text">🔀 两者都要 — 网页查看 + 支持导出</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="card">
+    <div class="question-label"><span class="q-num">6</span> 与现有诊断系统是否联动</div>
+    <div class="options horizontal" id="q6">
+      <label class="option" onclick="select(this, 'q6', 'radio')">
+        <input type="radio" name="q6" value="yes" />
+        <span class="dot"></span>
+        <span class="option-text">✅ 联动 — 诊断出薄弱点后，自动推荐知识库内容并出题</span>
+      </label>
+      <label class="option" onclick="select(this, 'q6', 'radio')">
+        <input type="radio" name="q6" value="no" />
+        <span class="dot"></span>
+        <span class="option-text">❌ 独立 — 知识库和诊断功能相互独立</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="card">
+    <div class="question-label"><span class="q-num">7</span> UI 入口位置</div>
+    <div class="options" id="q7">
+      <label class="option" onclick="select(this, 'q7', 'radio')">
+        <input type="radio" name="q7" value="a" />
+        <span class="dot"></span>
+        <span class="option-text">➕ 在现有教师工作台中新增标签页（Tab）</span>
+      </label>
+      <label class="option" onclick="select(this, 'q7', 'radio')">
+        <input type="radio" name="q7" value="b" />
+        <span class="dot"></span>
+        <span class="option-text">🗂️ 独立的新页面，通过导航栏进入</span>
+      </label>
+      <label class="option" onclick="select(this, 'q7', 'radio')">
+        <input type="radio" name="q7" value="c" />
+        <span class="dot"></span>
+        <span class="option-text">💡 侧边栏抽屉/弹窗形式</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="submit-area">
+    <button class="submit-btn" onclick="submitSurvey()" id="submitBtn">确认需求 →</button>
+  </div>
+
+  <div class="result-box" id="resultBox">
+    <h2>✅ 需求已确认，以下是你的选择：</h2>
+    <pre id="resultText"></pre>
+  </div>
+</div>
+
+<script>
+  const answers = {};
+
+  function select(el, group, type) {
+    if (type === 'radio') {
+      document.querySelectorAll(`#${group} .option`).forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      answers[group] = el.querySelector('input').value;
+    } else {
+      el.classList.toggle('selected');
+      const vals = [];
+      document.querySelectorAll(`#${group} .option.selected`).forEach(o => {
+        vals.push(o.querySelector('input').value);
+      });
+      answers[group] = vals;
+    }
+  }
+
+  const labels = {
+    q1: { label: '知识库范围', a: '全班共享', b: '按课程分类', c: '全局共享' },
+    q2: { label: '内容类型（多选）', textbook: '教材文档', question_bank: '习题库', notes: '备课笔记' },
+    q2b: { label: '区分教材与习题', yes: '需要区分', no: '统一管理' },
+    q3: { label: '试题生成方式', a: 'AI完全生成', b: '从库抽取', c: '混合模式' },
+    q4: { label: '差异化出题依据', a: '联动诊断薄弱点（自动）', b: '教师手动指定', c: '自动+手动结合' },
+    q5: { label: '输出格式', a: '网页展示', b: '导出文件', c: '网页+导出' },
+    q6: { label: '与诊断系统联动', yes: '联动', no: '独立' },
+    q7: { label: 'UI 入口', a: '工作台标签页', b: '独立页面', c: '侧边栏/弹窗' },
+  };
+
+  function submitSurvey() {
+    const required = ['q1', 'q2', 'q2b', 'q3', 'q4', 'q5', 'q6', 'q7'];
+    const missing = required.filter(k => {
+      if (!answers[k]) return true;
+      if (Array.isArray(answers[k]) && answers[k].length === 0) return true;
+      return false;
+    });
+    if (missing.length > 0) {
+      alert('还有 ' + missing.length + ' 个问题未选择，请完成所有选项后再提交。');
+      return;
+    }
+
+    let text = '';
+    for (const [key, val] of Object.entries(answers)) {
+      const meta = labels[key];
+      if (!meta) continue;
+      let display = '';
+      if (Array.isArray(val)) {
+        display = val.map(v => meta[v] || v).join('、');
+      } else {
+        display = meta[val] || val;
+      }
+      text += `${meta.label}：${display}\n`;
+    }
+
+    document.getElementById('resultText').textContent = text;
+    document.getElementById('resultBox').style.display = 'block';
+    document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>

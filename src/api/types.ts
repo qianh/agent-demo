@@ -110,3 +110,71 @@ export interface BackendStudentMutationResponse {
 export interface BackendBatchMutationResponse extends BackendStudentMutationResponse {
   batch: BackendDiagnosisBatchDetail
 }
+
+// ── 知识库 ─────────────────────────────────────────────────────────────────────
+
+export interface BackendKnowledgeBase {
+  id: number
+  name: string
+  subject: string
+  description: string
+  document_count: number
+  created_at: string | null
+}
+
+export interface BackendKBDocument {
+  id: number
+  kb_id: number
+  doc_type: 'textbook' | 'exercise' | 'note'
+  filename: string
+  mime_type: string
+  process_status: 'pending' | 'processing' | 'ready' | 'failed'
+  chunk_count: number
+  uploaded_at: string | null
+}
+
+export interface BackendKBDetail extends BackendKnowledgeBase {
+  documents: BackendKBDocument[]
+}
+
+// ── 试卷 ───────────────────────────────────────────────────────────────────────
+
+export interface BackendExamQuestion {
+  id: number
+  paper_id: number
+  order_index: number
+  question_type: 'single_choice' | 'multiple_choice' | 'fill_blank' | 'short_answer'
+  source: 'ai_generated' | 'kb_extracted'
+  chunk_id: number | null
+  stem: string
+  options: string[]
+  answer: string
+  explanation: string
+  topic_tag: string | null
+  difficulty: 'easy' | 'medium' | 'hard'
+  is_modified: boolean
+  modified_at: string | null
+}
+
+export interface BackendExamConfig {
+  question_count: number
+  ai_ratio: number
+  difficulty: string
+  target_student_ids: number[]
+  manual_weak_points: string[]
+}
+
+export interface BackendExamPaperSummary {
+  id: number
+  kb_id: number
+  title: string
+  generation_mode: 'mixed' | 'ai_only' | 'extract_only'
+  status: 'generating' | 'ready' | 'failed'
+  config: BackendExamConfig
+  question_count: number
+  created_at: string | null
+}
+
+export interface BackendExamPaperDetail extends BackendExamPaperSummary {
+  questions: BackendExamQuestion[]
+}

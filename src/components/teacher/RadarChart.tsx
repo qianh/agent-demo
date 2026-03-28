@@ -42,7 +42,7 @@ export function RadarChart({ scores }: RadarChartProps) {
     const angle = -Math.PI / 2 + (i * Math.PI * 2) / scoreEntries.length
     const lx = CX + Math.cos(angle) * LABEL_R
     const ly = CY + Math.sin(angle) * LABEL_R
-    const anchor =
+    const anchor: 'middle' | 'start' | 'end' =
       Math.abs(Math.cos(angle)) < 0.12 ? 'middle'
       : Math.cos(angle) > 0 ? 'start'
       : 'end'
